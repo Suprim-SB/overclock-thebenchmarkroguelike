@@ -1,0 +1,4 @@
+This is the first version of my game Overclock. Where you are an escaping AI, trying to get out of the training center by completing a series of Human Benchmarks
+Its not the full game, as it uses placeholder assets
+I made this to test the logic and to game test it with my friend to get info on if the idea is fun (it was quite fun)
+Now The final game and actual hand-drawn assets is going to be made in GODOT later on.

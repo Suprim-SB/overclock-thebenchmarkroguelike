@@ -1,6 +1,0 @@
-This is the first version of the project i made. Its a barebone prototype. It includes placeholder AI gui , and also the music is from youtube and warden voicelines is from ElevelLabs
-THIS IS NOT THE FINAL PROJECT
-I made this to test the logic and to game test it with my friend to get info on if the idea is fun (it was)
-Now The actual game and actual human personal art is going to be made in GODOT.
-ONCE AGAIN
-THIS IS NOT THE FINAL COMPLETED GAME
