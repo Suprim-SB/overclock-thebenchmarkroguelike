@@ -60,7 +60,7 @@ EVENTS = [
     {"id": "BYPASS", "kind": "good", "title": "BYPASS", "text": "Rare skip: jump straight past this sector (not on bosses)"},
 ]
 
-
+#helper functions
 def sector_name(Sector):
     return SECTORNAMES[(Sector - 1) % len(SECTORNAMES)]
 
@@ -182,7 +182,7 @@ def new_run_state(ChallengeNames, Endless=False):
         "boss_queue": [],
         "boss_index": 0,
         "mod": pick_modifier(Sector),
-        "upgrades": {"time": 0, "memory": 0, "score": 0},
+        "upgrades": {"time": 0, "memory": 0, "score": 0, "life": 0},
         "plan": {Sector: build_sector_plan(ChallengeNames)},
         "event": None,
         "hide_timer": False,
@@ -208,6 +208,8 @@ def buy_run_upgrade(RunState, Key):
 
     RunState["score"] -= Cost
     RunState["upgrades"][Key] += 1
+    if Key == "life":
+        RunState["lives"] += 1
     return True
 
 
@@ -268,6 +270,8 @@ def advance_run(RunState, ChallengeNames, Passed):
 
     if RunState["lives"] <= 0:
         return "GAME_OVER"
+    if not Passed:
+        return "Retry"
 
     if RunState["mode"] == "BOSS":
         Boss = RunState["boss_queue"][RunState["boss_index"]]

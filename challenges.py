@@ -92,12 +92,12 @@ def new_math_round(rounddata, sector):
     op1 = random.choice("+-*")
     op2 = random.choice("+-*")
 
-    def apply_op(left, op, right):
-        if op == "+":
-            return left + right
-        if op == "-":
-            return left - right
-        return left * right
+def apply_op(left, op, right):
+    if op == "+":
+        return left + right
+    if op == "-":
+        return left - right
+    return left * right
 
     target = apply_op(apply_op(nums[0], op1, nums[1]), op2, nums[2])
     rounddata["nums"] = nums
@@ -213,7 +213,7 @@ def make_challenge(name, sector, mod, runupgrades, save, overclock, modifiertime
 
 
 #checking answers
-def check_submit(challenge, typed, sector):
+def check_submit(challenge, typed, sector, acc_req = 0.85):
     elapsed = time.perf_counter() - challenge["start"]
     kind = challenge["type"]
 
@@ -221,18 +221,24 @@ def check_submit(challenge, typed, sector):
         guess = "".join(typed.upper().split())
         target = challenge["target"]
         accuracy = count_hits(guess, target) / max(len(guess), len(target), 1)
-        return (guess == target and elapsed <= challenge["limit"], accuracy, elapsed, "Was: " + target)
+        passed = accuracy >= needed(1.0, acc_req) and elapsed <= challenge["limit"]
+        return (passed, accuracy, elapsed, "Was :" + target)
 
     if kind == "MATH_OP":
         guess = typed.strip().replace(" ", "")
-        if guess == challenge["ops"]:
-            challenge["ok"] += 1
+        if len(guess) == 2 and guess[0] in "+-*" and guess[1] in "+-*":
+            nums = challenge["nums"]
+            first = apply_op(nums[0], guess[0], nums[1])
+            result = apply_op(first, guess[1], nums[2])
+            if result == challenge["target"]:
+                challenge["ok"] += 1
         if challenge["cur"] < challenge["total"]:
             challenge["cur"] += 1
             new_math_round(challenge, sector)
-            return None
+            return None 
         accuracy = challenge["ok"] / challenge["total"]
-        return (accuracy >= 0.75 and elapsed <= challenge["limit"], accuracy, elapsed, f"{challenge['ok']}/{challenge['total']} right")
+        passed = accuracy >= needed(0.75, acc_req) and elapsed <= challenge["limit"]
+        return (passed, accuracy, elapsed, f"{challenge['ok']}/{challenge['total']} right")
 
     if kind == "TYPE":
         elapsed = max(elapsed, 0.1)
@@ -240,7 +246,8 @@ def check_submit(challenge, typed, sector):
         phrase = challenge["phrase"]
         accuracy = count_hits(text, phrase) / max(len(text), len(phrase), 1)
         wpm = (len(text) / 5) / (elapsed / 60)
-        return (accuracy >= 0.92 and elapsed <= challenge["limit"], accuracy, elapsed, f"WPM: {wpm:.0f} (Req {challenge['wpm']})")
+        passed = accuracy >= needed(0.92, acc_req) and elapsed <= challenge["limit"]   
+        return (passed, accuracy, elapsed, f"WPM: {wpm:.0f} (Req {challenge['wpm']})")
 
     if kind == "GRID":
         selected = challenge["sel"]
@@ -248,7 +255,8 @@ def check_submit(challenge, typed, sector):
         hits = len(selected & target)
         mistakes = len(selected - target)
         accuracy = max(0, (hits - mistakes * 0.5) / max(len(target), 1))
-        return (selected == target and elapsed <= challenge["limit"], accuracy, elapsed, f"{hits}/{len(target)} nodes matched")
+        passed = accuracy >= needed(1.0, acc_req) and elapsed <= challenge["limit"]
+        return (passed, accuracy, elapsed, f"{hits}/{len(target)} nodes matched")
 
     if kind == "CODE":
         digits_count = challenge["digits"]
@@ -281,7 +289,7 @@ def check_submit(challenge, typed, sector):
     return None
 
 
-def check_word(challenge, said_seen):
+def check_word(challenge, said_seen, acc_req=0.85):
     if said_seen == challenge["wasseen"]:
         challenge["ok"] += 1
         hit = True
@@ -298,6 +306,12 @@ def check_word(challenge, said_seen):
 
     elapsed = time.perf_counter() - challenge["start"]
     accuracy = challenge["ok"] / challenge["total"]
-    return (hit, (accuracy >= 0.85 and elapsed <= challenge["limit"], accuracy, elapsed, f"{challenge['ok']}/{challenge['total']} right"))
+    passed = accuracy >= needed(0.85, acc_req) and elapsed <= challenge["limit"]
+    return (hit, (passed, accuracy, elapsed, f"{challenge['ok']}/{challenge['total']} right"))
+
+def needed(normal, acc_req):
+    if acc_req == 0.85:
+        return normal 
+    return acc_req
 
 #quick side note, i removed the reverse modifier from theroguelikepart.py, but didnt remove those checks from here, dont mind it, since this is a 1st iteraiton of the prototype, and it dont break if it exists, i let it be
