@@ -149,16 +149,18 @@ def apply_event(RunState, ChallengeNames, Event):
         return finish_sector(RunState, ChallengeNames, skipped=True)
 
     return "APPLIED"
-
+BADCHANCE = 0.75
+BYPASSCHANCE = 0.02
 
 def trigger_event(RunState, ChallengeNames):
-    if RunState["mode"] == "BOSS":
-        Pool = [E for E in EVENTS if E["id"] != "BYPASS"]
-    elif random.random() < 0.04:
+    Roll = random.random()
+    if Roll < BADCHANCE:
+        Pool = [E for E in EVENTS if E["kind"] == "bad"]
+    elif Roll < BADCHANCE + BYPASSCHANCE and RunState["mode"] != "BOSS":
         Pool = [E for E in EVENTS if E["id"] == "BYPASS"]
     else:
-        Pool = [E for E in EVENTS if E["id"] != "BYPASS"]
-
+        Pool = [E for E in EVENTS if E["kind"] == "good" and E["id"] != "BYPASS"]
+        
     Event = random.choice(Pool)
     Status = apply_event(RunState, ChallengeNames, Event)
     return Status, RunState["event"]

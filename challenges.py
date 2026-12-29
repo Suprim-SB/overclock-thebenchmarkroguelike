@@ -1,6 +1,5 @@
 #this is the main core game, with 7 challenges, scoring, and answer checks
-import random
-import time 
+import random, time
 CHALLENGE_NAMES = [
     "Letter Sequence",
     "Number Recall",
@@ -91,6 +90,10 @@ def new_math_round(rounddata, sector):
     nums = [random.randint(2, 9 + sector // 2) for _ in range(3)]
     op1 = random.choice("+-*")
     op2 = random.choice("+-*")
+    target = apply_op(apply_op(nums[0], op1, nums[1]), op2, nums[2])
+    rounddata["nums"] = nums
+    rounddata["ops"] = op1 + op2
+    rounddata["target"] = target
 
 def apply_op(left, op, right):
     if op == "+":
@@ -99,10 +102,6 @@ def apply_op(left, op, right):
         return left - right
     return left * right
 
-    target = apply_op(apply_op(nums[0], op1, nums[1]), op2, nums[2])
-    rounddata["nums"] = nums
-    rounddata["ops"] = op1 + op2
-    rounddata["target"] = target
 
 
 def next_word(wordstate):

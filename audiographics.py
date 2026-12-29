@@ -1,16 +1,14 @@
-import os
-import pygame 
-import random
-BG = (16, 18, 26)
-PANEL = (26, 30, 42)
-BORDER = (70, 82, 110)
-TEXT = (235, 240, 250)
-MUTED = (145, 155, 175)
-ACCENT = (0, 210, 190)
-ACCENTHOVER = (40, 240, 220)
-BAD = (235, 85, 95)
-#to load the Music
-MusicPath = os.path.join("audio", "music.wav")
+import os, pygame, random, math, array
+BG = (176, 165, 144)
+PANEL = (218, 207, 182)
+BORDER = (42, 39, 35)
+TEXT = (26, 24, 22)
+MUTED = (96, 90, 80)
+ACCENT = (34, 118, 108)
+ACCENTHOVER = (22, 88, 80)
+BAD = (176,42, 46)
+#to load the Music (Music by DavidKBD)
+MusicPath = os.path.join("audio", "music.ogg")
 MusicReady = False 
 MusicMuted = False 
 
@@ -50,6 +48,7 @@ def toggle_music():
 #helper functions for text
 def make_fonts():
     return {
+        "gamename": pygame.font.Font("font/newfont.ttf", 100),
         "title": pygame.font.SysFont("consolas", 48, bold = True),
         "head": pygame.font.SysFont("consolas", 28, bold = True),
         "body": pygame.font.SysFont("consolas", 22),
@@ -85,8 +84,8 @@ def draw_button(screen, rect, label, font, mouse_pos, active=False, disabled=Fal
         Fill = PANEL 
         Border = BORDER
         TextColor = TEXT
-    pygame.draw.rect(screen, Fill, rect, border_radius=8)
-    pygame.draw.rect(screen, Border, rect, width=2, border_radius=8)
+    pygame.draw.rect(screen, Fill, rect, border_radius=0)
+    pygame.draw.rect(screen, Border, rect, width=2, border_radius=0)
     draw_text(screen, label, font, TextColor, center=rect.center)
     return rect 
 
@@ -136,4 +135,16 @@ def draw_text_rain(screen, font, width, height):
             Drop[0] = random.randint(0, width)
             Drop[1] = random.randint(-100, -10)
 
-
+def make_sound(notes):
+    if not pygame.mixer.get_init():
+        return None 
+    rate, size, channels = pygame.mixer.get_init()
+    samples = array.array("h")
+    for frequency, seconds in notes:
+        count = int(rate * seconds)
+        for i in range(count):
+            fade = 1 - i / count 
+            value = int(math.sin(2 * math.pi * frequency * i / rate) * fade * 9000)
+            for channel in range(channels):
+                samples.append(value)
+    return pygame.mixer.Sound(buffer=samples.tobytes())

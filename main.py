@@ -1,22 +1,30 @@
 #this is the main file, that connects everything
-import os, json, time, pygame 
+import os, json, sys, time, pygame , random
 import challenges as ch
 import theroguelikepart as rl 
 import audiographics as ag 
+pygame.init()
 WIDTH = 1000
 HEIGHT = 680 
 FOLDER = os.path.dirname(os.path.abspath(__file__))
-SAVE_PATH = os.path.join(FOLDER, "save.json")
-pygame.init()
+if getattr(sys, "frozen", False):
+    SAVE_PATH = os.path.join(os.path.dirname(sys.executable), "save.json")
+else:
+    SAVE_PATH = os.path.join(FOLDER, "save.json")
 SCREEN = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("OVERCLOCK")
 
 CLOCK = pygame.time.Clock()
 FONTS = ag.make_fonts()
+COMBO_FONTS = []
+for Level in range(11):
+    COMBO_FONTS.append(pygame.font.SysFont("consolas", 28 + Level * 4, bold= True))
 CRT = ag.make_crt(WIDTH, HEIGHT)
+
 ag.make_text_rain(WIDTH, HEIGHT)
-ag.init_music(os.path.join(FOLDER, "audio", "music.wav"))
+ag.init_music(os.path.join(FOLDER, "audio", "music.ogg"))
 ag.start_music()
+CorrectSound = ag.make_sound([(1320, 0.08), (1760, 0.25)])
+WrongSound = ag.make_sound([(220, 0.15), (196, 0.15), (147, 0.4)])
 
 GAME = {
     "screen": "MENU",
@@ -31,6 +39,29 @@ GAME = {
 }
 
 BUTTONS = []
+FLASH = {"end":0, "good": True}
+def feedback(Good):
+    FLASH["good"] = Good
+    FLASH["end"] = time.perf_counter() + 0.25
+    Sound = WrongSound
+    if Good:
+        Sound = CorrectSound
+    if Sound is not None and not ag.MusicMuted:
+        Sound.play()
+def draw_feedback():
+    if time.perf_counter() >= FLASH["end"]:
+        return
+    Overlay = pygame.Surface((WIDTH, HEIGHT))
+    if FLASH["good"]:
+        Overlay.fill((0, 255, 90))
+    else:
+        Overlay.fill((225, 30, 50))
+    Overlay.set_alpha(70)
+    SCREEN.blit(Overlay, (0,0))
+    if not FLASH["good"]:
+        Frame = SCREEN.copy()
+        SCREEN.fill((0,0,0))
+        SCREEN.blit(Frame, (random.randint(-6, 6), random.randint(-6, 6)))
 #save handling 
 def load_save():
     SAVE = {
@@ -45,7 +76,8 @@ def load_save():
         with open(SAVE_PATH) as FILE:
             SAVE.update(json.load(FILE))
     except (OSError, ValueError):
-        pass 
+        pass
+    return SAVE
 
 def write_save():
     with open(SAVE_PATH, "w") as FILE:
@@ -93,6 +125,7 @@ def start_challenge(Overclock):
 
 def finish_challenge(Result):
     Passed, Accuracy, Elapsed, Info = Result 
+    feedback(Passed)
     RUN = GAME["run"]
     CHALLENGE = GAME["challenge"]
 
@@ -117,7 +150,7 @@ def finish_challenge(Result):
     RUN["score"] += Points
     GAME["result"] = (Passed, Accuracy, Info, Points)
     GAME["next"] = Status 
-    go("Result")
+    go("RESULT")
 
 def follow(Status):
     if Status == "VICTORY" or Status == "GAME_OVER":
@@ -148,7 +181,7 @@ def use_bypass(Value):
 
     follow(Status)
 
-def by_upgrade(Key):
+def buy_upgrade(Key):
     rl.buy_run_upgrade(GAME["run"], Key)
 
 def buy_permanent(Item):
@@ -158,12 +191,15 @@ def buy_permanent(Item):
 def submit():
     RUN = GAME["run"]
     CHALLENGE = GAME["challenge"]
+    OkBefore = CHALLENGE.get("ok", 0)
     Result = ch.check_submit(
         CHALLENGE,
         GAME["typed"],
         RUN["sector"],
         RUN["acc_req"]
     )
+    if CHALLENGE["type"] == "MATH_OP" and Result is None:
+        feedback(CHALLENGE["ok"] > OkBefore)
     WrongLength = False 
     if CHALLENGE["type"] == "CODE":
         Digits = [C for C in GAME["typed"] if C.isdigit()]
@@ -180,6 +216,8 @@ def word_answer(SaidSeen):
         SaidSeen,
         GAME["run"]["acc_req"]
     )
+    if Result is None:
+        feedback(Hit)
     if Result is not None:
         finish_challenge(Result)
 
@@ -198,7 +236,7 @@ def check_timer():
     Elapsed = time.perf_counter() - CHALLENGE["start"]
     if CHALLENGE.get("phase") == "SHOW":
         if Elapsed >= CHALLENGE["mem_dur"]:
-            CHALLENGE["phrase"] = "IN"
+            CHALLENGE["phase"] = "IN"
             CHALLENGE["start"] = time.perf_counter()
 
     elif Elapsed >= CHALLENGE["limit"]:
@@ -235,6 +273,25 @@ def button(Label, Y, Action, Value=None, X=250, Width=500):
         pygame.mouse.get_pos()
     )
     BUTTONS.append((Rect, Action, Value))
+def draw_timer(Left,Total):
+    Part = Left / Total
+    Part = max(0, min(1, Part))
+    Color = ag.ACCENT
+    if Part < 0.5:
+        Color = (255, 190, 40)
+    Height = 14
+    if Part < 0.3:
+        Color = ag.BAD
+        if int(time.perf_counter() * 4) % 2 == 0:
+            Height = 20
+    Y = 120 - Height // 2
+    Back = pygame.Rect(200, Y, 600, Height)
+    Front = pygame.Rect(200, Y, int(600 * Part), Height)
+    pygame.draw.rect(SCREEN, ag.PANEL, Back, border_radius=0)
+    if Front.width > 0:
+        pygame.draw.rect(SCREEN, Color, Front, border_radius=0)
+    pygame.draw.rect(SCREEN, ag.BORDER, Back, 2, border_radius=0)
+    ag.draw_text(SCREEN, f"{Left:.1f}s", FONTS["body"], Color, center=(850, 120))
 
 def draw_play():
     CHALLENGE = GAME["challenge"]
@@ -248,10 +305,10 @@ def draw_play():
     if GAME["paused"]:
         Now = GAME["pause_start"]
     if not RUN["hide_timer"]:
-        Left = Total - (Now, CHALLENGE["start"])
+        Left = Total - (Now - CHALLENGE["start"])
         if Left < 0:
             Left = 0
-        text(f"{Left:.1f}s", 120, "body", ag.MUTED)
+        draw_timer(Left, Total)
     Kind = CHALLENGE["type"]
     Typed = GAME["typed"] + "_"
     if Kind == "MEM":
@@ -265,11 +322,19 @@ def draw_play():
         N = CHALLENGE["nums"]
         text(f"Round {CHALLENGE['cur']}/{CHALLENGE['total']}", 180)
         text(f"{N[0]} ? {N[1]} ? {N[2]} = {CHALLENGE['target']}", 280, "title")
+        text("Type two operators (+ - *) | Solved Left to Right", 340, "small")
+        text(Typed, 410, "head")
+    elif Kind == "TYPE":
+        wrapped(CHALLENGE["phrase"], 220)
+        wrapped(Typed, 340)
+    elif Kind == "WORD":
+        text(f"Word {CHALLENGE['cur']} / {CHALLENGE['total']}", 180)
+        text(CHALLENGE["word"].upper(), 280, "title")
         button("[S] SEEN BEFORE", 400, word_answer, True, 180, 300)
         button("[N] NEW WORD", 400, word_answer, False, 520, 300)
     elif Kind == "CODE":
         text(
-            f"Crack the {CHALLENGE['digit']}-digit code. G = right spot, Y = wrong spot",
+            f"Crack the {CHALLENGE['digits']}-digit code. G = right spot, Y = wrong spot",
             170,
             "small"
         )
@@ -298,9 +363,24 @@ def draw_play():
                     Color = ag.ACCENT
                 elif not Showing and (Row, Col) in CHALLENGE["sel"]:
                     Color = ag.ACCENT
-                pygame.draw.rect(SCREEN, Color, Rect, border_radius=6)
-                pygame.draw.rect(SCREEN, ag.BORDER, Rect, 2, border_radius=6)
-    
+                pygame.draw.rect(SCREEN, Color, Rect, border_radius=0)
+                pygame.draw.rect(SCREEN, ag.BORDER, Rect, 2, border_radius=0)
+def draw_combo():
+    Combo = GAME["run"]["combo"]
+    if Combo < 1:
+        return 
+    Level = min(Combo, 10)
+    Color = ag.ACCENT
+    if Combo >= 5:
+        Color = (255, 190, 40)
+    if Combo >= 10:
+        Color = ag.BAD
+    Big = COMBO_FONTS[Level].render(f"x{Combo}", True, Color)
+    SCREEN.blit(Big, (20, 15))
+    Bonus = Level * 8
+    Small = FONTS["small"].render(f"COMBO +{Bonus}% score", True, Color)
+    SCREEN.blit(Small, (20, 15 + Big.get_height()))
+
 def draw():
     BUTTONS.clear()
     SCREEN.fill(ag.BG)
@@ -314,13 +394,14 @@ def draw():
         if RUN is not None and Name not in ("MENU", "STATS", "PERM", "END"):
             Status = (
                 f"{rl.sector_name(RUN['sector'])} |"
-                f"Lives {RUN['lives']} |"
-                f"Score {RUN['score']} |"
-                f"Combo {RUN['combo']} |"
+                f"Lives {RUN['lives']} | "
+                f"Score {RUN['score']} | "
             )
             text(Status, 30, "small", ag.MUTED)
+            draw_combo()
         if Name == "MENU":
-            text("OVERCLOCK", 130, "title", ag.ACCENT)
+            text("OVERCLOCK", 130, "gamename", ag.ACCENT)
+            text("The Benchmark Roguelike", 200, "small", ag.MUTED)
             button("[1] NEW RUN", 240, new_run, False)
             button("[2] ENDLESS", 300, new_run, True)
             button("[3] PERMANENT SHOP", 360, go, "PERM")
@@ -336,12 +417,13 @@ def draw():
             Y = 200 
             for Number, Item in enumerate(rl.PERMANENTSHOP, 1):
                 Label = (
-                    f"[{Number}] {Item['name']}"
-                    f"Lv{SAVE[Item['key']]} - "
+                    f"[{Number}] {Item['name']} "
+                    f"Level:{SAVE[Item['key']]} - "
                     f"{rl.perm_cost(Item, SAVE)}"
                 )
                 button(Label, Y, buy_permanent, Item)
-                Y += 60
+                text(Item["description"], Y + 62, "small", ag.MUTED)
+                Y += 90
             button("[4] BACK", Y, go, "MENU")
         elif Name == "INTRO":
             if RUN["mode"] == "BOSS":
@@ -380,7 +462,7 @@ def draw():
                 button(Label, Y, buy_upgrade, Key)
                 Y += 60
             button("[5] NEXT Sector", Y + 20, go, "INTRO")
-        elif Name == "EVENT" or NAME == "BYPASS":
+        elif Name == "EVENT" or Name == "BYPASS":
             EVENT = RUN["event"]
             text(EVENT["title"], 200, "title")
             wrapped(EVENT["text"], 280)
@@ -396,6 +478,7 @@ def draw():
             text(f"Score {RUN['score']} Bank {SAVE['bank']}", 300)
             button("[ENTER] MENU", 420, go, "MENU")
     SCREEN.blit(CRT, (0,0))
+    draw_feedback()
     pygame.display.flip()
 
 def quit_run(Value):
@@ -415,13 +498,16 @@ def handle_click(Pos):
             press(Number)
             return
         CHALLENGE = GAME["challenge"]
-        if GAME["screen"] == "PLAY" and not GAME["paused"] and CHALLENGE["type"] == "GRID" and CHALLENGE["phase"] == "IN":
-            for Cell, Rect in CHALLENGE["rects"].items():
-                if Rect.collidepoint(Pos):
-                    if Cell in CHALLENGE["sel"]:
-                        CHALLENGE["sel"].remove(Cell)
-                    else:
-                        CHALLENGE["sel"].add(Cell)
+    if GAME["screen"] != "PLAY" or GAME["paused"]:
+        return 
+    CHALLENGE = GAME["challenge"]
+    if CHALLENGE["type"] == "GRID" and CHALLENGE["phase"] == "IN":
+        for Cell, Rect in CHALLENGE["rects"].items():
+            if Rect.collidepoint(Pos):
+                if Cell in CHALLENGE["sel"]:
+                    CHALLENGE["sel"].remove(Cell)
+                else:
+                    CHALLENGE["sel"].add(Cell)
 def handle_key(Event):
     Name = GAME["screen"]
     if Event.key == pygame.K_ESCAPE and GAME["run"] is not None and Name not in ("MENU", "STATS", "PERM", "END"):
@@ -441,6 +527,8 @@ def handle_key(Event):
         Number = Event.key - pygame.K_1
         if Event.key == pygame.K_RETURN:
             Number = 0
+            if Name in ("UPGRADES", "PERM"):
+                Number = len(BUTTONS) - 1
         if Number >= 0 and Number < len(BUTTONS):
             press(Number)
         return  
