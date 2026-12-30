@@ -1,4 +1,5 @@
-import os, pygame, random, math, array
+import os, pygame, random, math, array, sys
+FOLDER = os.path.dirname(os.path.abspath(__file__))
 BG = (176, 165, 144)
 PANEL = (218, 207, 182)
 BORDER = (42, 39, 35)
@@ -48,7 +49,7 @@ def toggle_music():
 #helper functions for text
 def make_fonts():
     return {
-        "gamename": pygame.font.Font("font/newfont.ttf", 100),
+        "gamename": pygame.font.Font(os.path.join(FOLDER, "font", "newfont.ttf"), 100),
         "title": pygame.font.SysFont("consolas", 48, bold = True),
         "head": pygame.font.SysFont("consolas", 28, bold = True),
         "body": pygame.font.SysFont("consolas", 22),
@@ -77,7 +78,7 @@ def draw_button(screen, rect, label, font, mouse_pos, active=False, disabled=Fal
         Border = ACCENT
         TextColor = ACCENT
     elif Hovered:
-        Fill = (38, 46, 64)
+        Fill = (232, 223, 200)
         Border = ACCENTHOVER
         TextColor = TEXT
     else:

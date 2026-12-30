@@ -1,1 +1,22 @@
-name
+name: Build game
+on: workflow_dispatch   # runs only when you click it
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pygame pyinstaller
+      - run: python -m PyInstaller --onefile --windowed --name Overclock --add-data "audio:audio" main.py
+      - if: runner.os == 'Linux'
+        run: tar -czf Overclock-linux.tar.gz -C dist Overclock
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Overclock-${{ runner.os }}
+          path: ${{ runner.os == 'Linux' && 'Overclock-linux.tar.gz' || 'dist/Overclock.exe' }}

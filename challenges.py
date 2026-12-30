@@ -57,7 +57,7 @@ def memory_time(itemcount, sector, runupgrades, permanentmemory):
 
 
 def time_limit(base, sector, runupgrades, permanenttime, modifiertimemultiplier, overclock):
-    limit = max(3.5, base - sector * 0.32) + runupgrades["time"] * 1.5 + permanenttime * 0.5
+    limit = max(3.5, base - sector * 0.45) + runupgrades["time"] * 1.5 + permanenttime * 0.5
     limit = limit * modifiertimemultiplier
     if overclock:
         limit = limit * 0.75
@@ -155,7 +155,7 @@ def make_challenge(name, sector, mod, runupgrades, save, overclock, modifiertime
             "type": "TYPE",
             "phrase": phrase,
             "wpm": target_wpm,
-            "base_lim": (len(phrase) / 5 / target_wpm) * 60 + 2.2 + 0.32 * sector,
+            "base_lim": (len(phrase) / 5 / target_wpm) * 60 + 2.2 + 0.45 * sector,
         }
 
     elif name == "Word Recognition":
@@ -195,7 +195,7 @@ def make_challenge(name, sector, mod, runupgrades, save, overclock, modifiertime
 
     else:  # Code Breaker
         digits_count = 5 if sector >= 12 else 4
-        secret_code = "".join(str(random.randint(0, 9)) for _ in range(digits_count))
+        secret_code = "".join(str(random.sample("0123456789"), digits_count))
         challenge = {
             "type": "CODE",
             "digits": digits_count,
@@ -224,7 +224,7 @@ def check_submit(challenge, typed, sector, acc_req = 0.85):
         return (passed, accuracy, elapsed, "Was :" + target)
 
     if kind == "MATH_OP":
-        guess = typed.strip().replace(" ", "")
+        guess = typed.strip().replace(" ", "").lower().replace("x", "*")
         if len(guess) == 2 and guess[0] in "+-*" and guess[1] in "+-*":
             nums = challenge["nums"]
             first = apply_op(nums[0], guess[0], nums[1])
@@ -268,11 +268,11 @@ def check_submit(challenge, typed, sector, acc_req = 0.85):
         remaining = list(secret)
         for i in range(digits_count):
             if guess[i] == secret[i]:
-                marks[i] = "G"
+                marks[i] = "R"
                 remaining[i] = None
         for i in range(digits_count):
             if marks[i] == "X" and guess[i] in remaining:
-                marks[i] = "Y"
+                marks[i] = "W"
                 remaining[remaining.index(guess[i])] = None
 
         challenge["guesses"].append((guess, marks))
@@ -314,3 +314,4 @@ def needed(normal, acc_req):
     return acc_req
 
 #quick side note, i removed the reverse modifier from theroguelikepart.py, but didnt remove those checks from here, dont mind it, since this is a 1st iteraiton of the prototype, and it dont break if it exists, i let it be
+

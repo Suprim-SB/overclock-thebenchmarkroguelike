@@ -6,7 +6,7 @@ import audiographics as ag
 pygame.init()
 WIDTH = 1000
 HEIGHT = 680 
-FOLDER = os.path.dirname(os.path.abspath(__file__))
+FOLDER = ag.FOLDER
 if getattr(sys, "frozen", False):
     SAVE_PATH = os.path.join(os.path.dirname(sys.executable), "save.json")
 else:
@@ -120,7 +120,7 @@ def start_challenge(Overclock):
         Overclock,
         TimeMultiplier
     )
-    GAME["typed"] == ""
+    GAME["typed"] = ""
     go("PLAY")
 
 def finish_challenge(Result):
@@ -321,8 +321,8 @@ def draw_play():
     elif Kind == "MATH_OP":
         N = CHALLENGE["nums"]
         text(f"Round {CHALLENGE['cur']}/{CHALLENGE['total']}", 180)
-        text(f"{N[0]} ? {N[1]} ? {N[2]} = {CHALLENGE['target']}", 280, "title")
-        text("Type two operators (+ - *) | Solved Left to Right", 340, "small")
+        text(f"( {N[0]} ? {N[1]} ) ? {N[2]} = {CHALLENGE['target']}", 280, "title")
+        text("Type two operators (+ - *)", 340, "small")
         text(Typed, 410, "head")
     elif Kind == "TYPE":
         wrapped(CHALLENGE["phrase"], 220)
@@ -333,11 +333,8 @@ def draw_play():
         button("[S] SEEN BEFORE", 400, word_answer, True, 180, 300)
         button("[N] NEW WORD", 400, word_answer, False, 520, 300)
     elif Kind == "CODE":
-        text(
-            f"Crack the {CHALLENGE['digits']}-digit code. G = right spot, Y = wrong spot",
-            170,
-            "small"
-        )
+        text(f"Crack the {CHALLENGE['digits']}-digit code. R = right spot, W = wrong spot",170,"small")
+        text("There are no repeating digits", 510, "small", ag.MUTED)
         Y = 210
         for Guess, Marks in CHALLENGE["guesses"]:
             text(" ".join(Guess) + "   " + " ".join(Marks), Y, "head")
