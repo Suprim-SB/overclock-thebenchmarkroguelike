@@ -24,7 +24,7 @@ and i think it works decently right Now<br>
 and also packaging this game into a exe was so hard 😭😭, it was my first time turning it into a .exe and i also had to account for linux users <br>
 and the gui was hard, cuz tkintker is straight up hieroglyphs, but i pulled through with the help of tutorials and Claude (the og program used AI placeholder gui, the new one , i learned from AI, but wrote it myself)
 # Ai disclosure
-like i said, i learned the stuff i was unfamiliar with like tkintker, and packaging the game and all using AI <br>
+like i said, i learned the stuff i was unfamiliar with like tkintker, and packaging the game, since i didn't know how to, i did it using AI <br>
 also AI helped with debugging, and helping with parts that were broken<br>
 but the actual logic, game idea, and game loop were written by me, so yeah, Ai is my teacher and debugger
 # How to run the project
