@@ -13,7 +13,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pygame pyinstaller
-      - run: python -m PyInstaller --onefile --windowed --name Overclock --add-data "audio:audio" main.py
+      - run: python -m PyInstaller --onefile --windowed --name Overclock --add-data "audio:audio" --add-data "font:font" main.py
       - if: runner.os == 'Linux'
         run: tar -czf Overclock-linux.tar.gz -C dist Overclock
       - uses: actions/upload-artifact@v7
