@@ -32,7 +32,7 @@ RUNUPGRADES = {
     "time": {"name": "Clock Boost", "cost": 180, "description": "+1.5s challenge limit"},
     "memory": {"name": "Buffer Ram", "cost": 170, "description": "+0.6s memorize time"},
     "score": {"name": "Signal Amp", "cost": 200, "description": "+25% score gain"},
-    "life": {"name": "Signal Amp", "cost": 300, "description": "gain a extra chance"}
+    "life": {"name": "Backup Core", "cost": 300, "description": "gain a extra chance"}
 }
 
 PERMANENTSHOP = [
@@ -140,7 +140,7 @@ def apply_event(RunState, ChallengeNames, Event):
         RunState["acc_req"] = 0.70
 
     elif Event["id"] == "SHORTCUT":
-        Cut = random.randint(1, 3)
+        Cut = random.randint(1, 2)
         Event["text"] = f"Drop {Cut} challenges from this sector."
         RunState["event"] = Event
         RunState["plan"][Sector] = build_sector_plan(ChallengeNames, -Cut)
