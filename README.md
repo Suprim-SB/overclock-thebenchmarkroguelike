@@ -10,7 +10,7 @@ this game was actually a 3am game idea i have (I have a lot of game ideas often)
 My friend said its quite fun, but im not gonna get my suggestion from just one source so, its up to you users, tell me what you liked, what you didn't, what i should add/change and so on. <br>
 
 # Demo
-you can play it on itch.io :
+you can play it on itch.io : https://suprim-sb.itch.io/overclock-1st-version
 
 # the screenshots
 *Im kinda bad at my own game, yeah skill issue i know. I couldn't beat my own game 🥀*<br>
@@ -27,8 +27,14 @@ and the gui was hard, cuz pygame is straight up hieroglyphs (shouda used Godot, 
 like i said, i learned the stuff i was unfamiliar with like pygame, and packaging the game and all using AI <br>
 also AI helped with debugging, and troubleshooting a few bugs <br>
 but the actual logic, game idea, and game loop were written by me, so yeah, Ai is my teacher and debugger
-#How to run the project
-if for some reason you dont wanna use itch io, heres how to play this:
-you can either go into the releases tab and get the Overclock-prototype.exe, and extract and run the .exe <br>
+# How to run the project
+if for some reason you dont wanna use itch io, heres how to play this: <br>
+you can either go into the releases tab and get the Overclock-prototype.exe, put it in a folder (since save is created next to the .exe), and extract and run the .exe <br>
 or you can run the main file (main.py) by cloning this repo (just make sure you have pygame installed (pip install pygame)) <br>
 and for linux ppl, you guys would figure it out urself, yall use linux but here is how to do it anyways: <br>
+Download Overclock-linux.tar.gz.<br>
+Make a new folder and move the file into it.<br>
+Open a terminal in that folder and run:<br>
+tar -xzf Overclock-linux.tar.gz<br>
+Start the game:<br>
+./Overclock
