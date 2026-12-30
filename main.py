@@ -524,7 +524,7 @@ def handle_key(Event):
         Number = Event.key - pygame.K_1
         if Event.key == pygame.K_RETURN:
             Number = 0
-            if Name in ("UPGRADES", "PERM"):
+            if Name in ("UPGRADE", "PERM"):
                 Number = len(BUTTONS) - 1
         if Number >= 0 and Number < len(BUTTONS):
             press(Number)
