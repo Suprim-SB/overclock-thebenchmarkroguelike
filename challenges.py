@@ -193,7 +193,7 @@ def make_challenge(name, sector, mod, runupgrades, save, overclock, modifiertime
             "phase": "SHOW",
         }
 
-    else:  # Code Breaker
+    else: 
         digits_count = 5 if sector >= 12 else 4
         secret_code = "".join(random.sample("0123456789", digits_count))
         challenge = {
@@ -282,7 +282,7 @@ def check_submit(challenge, typed, sector, acc_req = 0.85):
             accuracy = max(0.4, 1 - (tries - 1) * 0.12)
             return (True, accuracy, elapsed, f"Cracked in {tries} tries")
         if tries >= challenge["max_guesses"]:
-            return (False, marks.count("G") / digits_count, elapsed, "Code was " + secret)
+            return (False, marks.count("R") / digits_count, elapsed, "Code was " + secret)
         return None
 
     return None
