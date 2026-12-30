@@ -195,7 +195,7 @@ def make_challenge(name, sector, mod, runupgrades, save, overclock, modifiertime
 
     else:  # Code Breaker
         digits_count = 5 if sector >= 12 else 4
-        secret_code = "".join(str(random.sample("0123456789"), digits_count))
+        secret_code = "".join(random.sample("0123456789", digits_count))
         challenge = {
             "type": "CODE",
             "digits": digits_count,
